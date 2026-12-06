@@ -19,18 +19,19 @@ const client = new S3Client({
 });
 
 type ChatPageProps = {
-  params: {
+  params: Promise<{
     chatId: string;
-  };
+  }>;
 };
 
-export default async function ChatPage({ params: { chatId } }: ChatPageProps) {
+export default async function ChatPage({ params }: ChatPageProps) {
   const { userId } = await auth();
 
   if (!userId) {
     return redirect('/sign-in');
   }
 
+  const { chatId } = await params;
   const chatList = await db
     .select()
     .from(chats)

@@ -22,17 +22,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <ClerkProvider>
-      <QueryProvider>
-        <UploadLimitModalProvider>
-          <html lang='en'>
-            <body className={`${inter.variable} antialiased`}>
+    <html lang='en'>
+      <body className={`${inter.variable} antialiased`}>
+        <ClerkProvider>
+          <QueryProvider>
+            <UploadLimitModalProvider>
               <Toaster />
               {children}
-            </body>
-          </html>
-        </UploadLimitModalProvider>
-      </QueryProvider>
-    </ClerkProvider>
+            </UploadLimitModalProvider>
+          </QueryProvider>
+        </ClerkProvider>
+      </body>
+    </html>
   );
 }

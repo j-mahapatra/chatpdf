@@ -7,8 +7,6 @@ import { chats, messages as messageSchema } from '@/db/schema';
 import { eq } from 'drizzle-orm';
 import { db } from '@/db';
 
-export const runtime = 'edge';
-
 const config = new Configuration({
   apiKey: process.env.OPENAI_API_KEY,
 });
