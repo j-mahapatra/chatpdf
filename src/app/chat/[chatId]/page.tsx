@@ -54,7 +54,7 @@ export default async function ChatPage({ params }: ChatPageProps) {
   });
 
   return (
-    <div className='flex max-h-screen overflow-auto'>
+    <div className='flex max-h-screen overflow-auto bg-slate-50 text-slate-900'>
       <div className='flex w-full max-h-screen overflow-auto'>
         <div className='flex-[1] max-w-xs'>
           <ChatSidebar chats={chatList} chatId={parseInt(chatId)} />
@@ -62,7 +62,7 @@ export default async function ChatPage({ params }: ChatPageProps) {
         <div className='max-h-screen p-5 overflow-auto flex-[5]'>
           <PDFViewer url={presignedUrl} />
         </div>
-        <div className='flex-[3] border-l-4 border-l-slate-500'>
+        <div className='flex-[3] border-l border-slate-200 bg-white'>
           <ChatBox chatId={parseInt(chatId)} />
         </div>
       </div>

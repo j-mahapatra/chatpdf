@@ -35,7 +35,7 @@ export default async function ChatSidebar({ chats, chatId }: ChatSidebarProps) {
               <div
                 className={cn(
                   'flex space-x-2 items-center rounded-sm p-2',
-                  chat.id === chatId && 'bg-slate-200 text-black',
+                  chat.id === chatId && 'bg-slate-200 text-slate-900',
                 )}
               >
                 <MessageSquareMore />

@@ -1,90 +1,175 @@
 import FileUpload from '@/components/FileUpload';
+import HomePreview from '@/components/HomePreview';
 import ManageSubscription from '@/components/ManageSubscription';
-import { Button } from '@/components/ui/button';
 import UploadLimitModal from '@/components/UploadLimitModal';
 import { db } from '@/db';
 import { chats } from '@/db/schema';
 import { UserButton } from '@clerk/nextjs';
 import { currentUser } from '@clerk/nextjs/server';
 import { eq } from 'drizzle-orm';
-import { FileText, LogIn } from 'lucide-react';
+import {
+  ArrowRight,
+  Files,
+  ListChecks,
+  MessageSquareText,
+  Upload,
+} from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+
+const steps = [
+  {
+    icon: Upload,
+    title: 'Upload a PDF',
+    description: 'Start with a report, a research paper, or your notes.',
+  },
+  {
+    icon: MessageSquareText,
+    title: 'Ask a question',
+    description: 'Request a summary or ask about a specific detail.',
+  },
+  {
+    icon: ListChecks,
+    title: 'Keep exploring',
+    description: 'Ask follow-up questions with the document beside you.',
+  },
+];
+
+const primaryLink =
+  'inline-flex items-center justify-center gap-2.5 rounded-full bg-indigo-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-700';
 
 export default async function Home() {
   const user = await currentUser();
 
-  let firstChat;
+  const [firstChat] = user
+    ? await db
+        .select({ id: chats.id })
+        .from(chats)
+        .where(eq(chats.userId, user.id))
+        .limit(1)
+    : [];
 
-  if (user) {
-    const chatsList = await db
-      .select()
-      .from(chats)
-      .where(eq(chats.userId, user.id));
-    if (chatsList && chatsList.length > 0) {
-      firstChat = chatsList[0];
-    }
-  }
+  const pdfsUrl = firstChat ? `/chat/${firstChat.id}` : null;
 
   return (
-    <div className='w-screen min-h-screen bg-gradient-to-r from-indigo-300 to-purple-400'>
-      <div className='absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'>
-        <div className='flex flex-col items-center justify-center'>
-          <div className='flex flex-col items-center'>
-            {user?.firstName && (
-              <div className='flex space-x-2 mb-5'>
-                <p className='text-3xl'>Hi, {user.firstName} &#128075;</p>
-                <UserButton />
-              </div>
+    <div className='min-h-dvh bg-slate-50 text-slate-900'>
+      <header className='mx-auto flex w-full max-w-[88rem] flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-10 lg:px-14'>
+        <Link
+          href='/'
+          className='rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-700'
+        >
+          <Image
+            src='/chatpdf-wordmark.svg'
+            alt='ChatPDF'
+            width={117}
+            height={25}
+            unoptimized
+            className='h-auto w-[117px]'
+          />
+        </Link>
+
+        {user ? (
+          <nav
+            aria-label='Account'
+            className='flex flex-wrap items-center gap-3 sm:gap-5'
+          >
+            <ManageSubscription className='rounded-full border border-slate-200 bg-transparent text-xs text-slate-900 hover:bg-indigo-50 sm:text-sm [&_svg]:size-4' />
+            <UserButton />
+          </nav>
+        ) : (
+          <nav aria-label='Main' className='flex items-center gap-4 sm:gap-8'>
+            <a
+              href='#how-it-works'
+              className='hidden text-sm font-medium text-slate-600 underline-offset-4 hover:underline sm:inline'
+            >
+              Explore
+            </a>
+            <Link
+              href='/sign-in'
+              className='rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold transition-colors hover:bg-indigo-50'
+            >
+              Sign in
+            </Link>
+          </nav>
+        )}
+      </header>
+
+      <main className='mx-auto w-full max-w-[88rem] px-5 sm:px-10 lg:px-14'>
+        <section className='grid items-center gap-10 pb-11 pt-8 sm:pt-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12 lg:pb-16 lg:pt-16 xl:gap-20'>
+          <div className='max-w-xl'>
+            {user && (
+              <p className='mb-4 text-sm font-semibold text-slate-600'>
+                {user.firstName
+                  ? `Welcome back, ${user.firstName}`
+                  : 'Welcome back'}
+              </p>
             )}
-            <h1 className='text-7xl font-bold'>ChatPDF</h1>
-            <p className='text-lg text-center'>
-              Talk to <strong>PDFs</strong> with the power of{' '}
-              <strong>AI</strong>
+            <h1 className='font-serif text-[clamp(3.1rem,7vw,7rem)] font-normal leading-[0.94] tracking-[-0.065em]'>
+              Read less.
+              <br />
+              <em className='text-indigo-700'>Ask more.</em>
+            </h1>
+            <p className='mt-5 max-w-sm text-base leading-relaxed text-slate-600 sm:mt-7 sm:text-lg'>
+              Chat with any PDF. Get the main ideas, find the details, and ask
+              follow-up questions as you read.
             </p>
-          </div>
-          <div className='flex flex-col items-center space-y-5 mt-5'>
-            {user && <FileUpload />}
-            {user && <UploadLimitModal />}
+
             {user ? (
-              <>
-                {user && firstChat && (
-                  <Link href={`/chat/${firstChat.id}`}>
-                    <Button className='w-fit'>
-                      <FileText className='h-6 w-6 mr-2' />
-                      Go to your PDFs
-                    </Button>
+              <div className='mt-7 max-w-[27rem]'>
+                <FileUpload />
+                <UploadLimitModal />
+                {pdfsUrl && (
+                  <Link
+                    href={pdfsUrl}
+                    className='mt-4 inline-flex items-center gap-2 rounded text-sm font-semibold text-indigo-700 underline-offset-4 hover:underline'
+                  >
+                    <Files size={16} aria-hidden='true' />
+                    Your PDFs
+                    <ArrowRight size={14} aria-hidden='true' />
                   </Link>
                 )}
-                <ManageSubscription />
-              </>
+              </div>
             ) : (
-              <Link href={`/sign-in`}>
-                <Button className='w-fit'>
-                  <LogIn className='h-6 w-6 mr-2' /> Get Started
-                </Button>
-              </Link>
+              <div className='mt-7 flex flex-wrap items-center gap-x-5 gap-y-4 sm:mt-9'>
+                <Link href='/sign-up' className={primaryLink}>
+                  Get started
+                  <ArrowRight size={17} aria-hidden='true' />
+                </Link>
+              </div>
             )}
           </div>
-          {!user && (
-            <div className='m-4 p-1 border border-slate-50 rounded-md'>
-              <Image
-                src='/landing-image.png'
-                alt='app-demo'
-                width={600}
-                height={600}
-                className='rounded-md shadow-lg'
-              />
-            </div>
-          )}
-          <p className='text-md text-center mt-5'>
-            Upload a PDF, ask any question. No more searching through pages of
-            text to find the information you need. No more tedious copying and
-            pasting. Just ask <strong>ChatPDF</strong> and get the answers you
-            need in seconds.
-          </p>
-        </div>
-      </div>
+
+          <HomePreview />
+        </section>
+
+        <section
+          id='how-it-works'
+          aria-labelledby='how-it-works-heading'
+          className='scroll-mt-6 border-t border-slate-200 py-10 sm:py-12'
+        >
+          <h2
+            id='how-it-works-heading'
+            className='mb-8 text-center font-serif text-4xl leading-tight tracking-[-0.045em] sm:mb-10 sm:text-5xl'
+          >
+            How it works
+          </h2>
+          <ol className='grid gap-6 sm:grid-cols-3 sm:gap-8'>
+            {steps.map(({ icon: Icon, title, description }) => (
+              <li key={title} className='flex items-start gap-3.5'>
+                <span className='grid size-10 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-700'>
+                  <Icon size={18} aria-hidden='true' />
+                </span>
+                <div>
+                  <h3 className='text-sm font-semibold'>{title}</h3>
+                  <p className='mt-1 max-w-[16rem] text-sm leading-relaxed text-slate-600'>
+                    {description}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </main>
     </div>
   );
 }
